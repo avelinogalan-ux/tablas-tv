@@ -7,283 +7,115 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎯</text></svg>">
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&family=Roboto+Condensed:wght@700&display=swap" rel="stylesheet">
     <style>
-        body { background: radial-gradient(circle at center, #000428 0%, #004e92 100%); color: #fff; font-family: 'Rajdhani', sans-serif; margin:0; padding:0; overflow:hidden; }
-        .container-tv { width:100%; height:100vh; display:flex; flex-direction:column; justify-content:flex-start; }
-        header { position:relative; background:linear-gradient(90deg,#002bff 0%,#001242 100%); padding:1.5vh 3vw; border-bottom:0.5vh solid #ffc107; display:flex; align-items:center; justify-content:center; }
-        .logo-izquierdo { position:absolute; left:3vw; height:clamp(60px,10vh,130px); filter:drop-shadow(0 0 10px rgba(255,255,255,0.7)); }
-        h1.display-5 { font-size:clamp(2rem,4vw,4.5rem); text-transform:uppercase; text-shadow:0 0 25px rgba(255,255,255,0.9); margin:0; }
-        .logo-trasona { display:block; margin:5vh auto 4vh; height:clamp(180px,35vh,380px); width:auto; filter:drop-shadow(0 0 30px rgba(255,255,255,0.8)); animation:aparecerLogo 1.5s ease-out; }
-        @keyframes aparecerLogo { from {opacity:0; transform:scale(0.8);} to {opacity:1; transform:scale(1);} }
-        .status-box { max-width:60vw; margin:1vh auto 0; padding:0.7rem; border-radius:0.5rem; font-size:clamp(1rem,1.6vw,1.7rem); font-weight:bold; text-align:center; }
-        .status-connected { background: rgba(0,255,136,0.2); border:2px solid #00ff88; color:#00ff88; text-shadow:0 0 15px rgba(0,255,136,0.7); }
-        .status-disconnected { background: rgba(255,0,60,0.2); border:2px solid #ff003c; color:#ff4d6d; }
-        .status-finalizado { background: rgba(255,193,7,0.2); border:2px solid #ffc107; color:#ffc107; text-shadow:0 0 15px rgba(255,193,7,0.7); }
-        .table-container { 
-            flex-grow:1; 
-            overflow-y:auto; 
-            scroll-behavior:smooth; 
-            margin:2vh auto; 
-            width:95%; 
-            max-height: 70vh;
-            position: relative;
+        /* Mismo diseño que la app: verde agua, papel y amarillo */
+        :root {
+            --papel: #fff; --mesa: #e6eeee; --linea: #b9c9c9; --texto: #10201f; --suave: #4a5f5e;
+            --agua: #0b5a5e; --agua-claro: #cfe6e5; --amarillo: #ffe11a; --rojo: #b81d1d; --registrado: #1f3a93;
+            --num: 'Roboto Condensed', 'Arial Narrow', sans-serif;
         }
-        .table-container::-webkit-scrollbar {
-            width: 12px;
-        }
-        .table-container::-webkit-scrollbar-track {
-            background: rgba(0, 20, 50, 0.5);
-            border-radius: 10px;
-        }
-        .table-container::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #0048ff, #00bfff);
-            border-radius: 10px;
-            border: 2px solid rgba(0, 20, 50, 0.5);
-        }
-        .table-container::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(180deg, #00bfff, #0048ff);
-        }
-        
-        /* TABLA CON ANCHOS FIJOS PARA VER COLUMNA X */
-        .table { 
-            font-size:clamp(0.9rem,1.6vw,2rem); 
-            border-color:#00bfff; 
-            color:#fff; 
-            background:rgba(0,60,150,0.3); 
-            backdrop-filter:blur(8px); 
-            width: 100%; 
-            table-layout: fixed;
-        }
-        
-        .table thead { 
-            background: linear-gradient(90deg,#001f7a 0%,#0048ff 100%); 
-            color:#fff; 
-            text-transform:uppercase; 
-            border-bottom:0.5vh solid #ffc107; 
-            position:sticky; 
-            top:0; 
-            z-index:10; 
-            font-size:clamp(1rem,1.6vw,2rem); 
-        }
-        
-        .scroll-indicator {
-            position: absolute;
-            bottom: 10px;
-            left: 50%;
-            transform: translateX(-50%);
-            background: rgba(255, 193, 7, 0.9);
-            color: #000;
-            padding: 8px 20px;
-            border-radius: 20px;
-            font-size: 1rem;
-            font-weight: bold;
-            z-index: 15;
-            animation: bounce 2s infinite;
-            pointer-events: none;
-        }
-        @keyframes bounce {
-            0%, 100% { transform: translateX(-50%) translateY(0); }
-            50% { transform: translateX(-50%) translateY(-10px); }
-        }
-        
-        .table tbody tr {
-            transition: all 0.3s ease;
-        }
-        .table tbody tr.highlight-row {
-            background-color: rgba(255, 193, 7, 0.2) !important;
-            box-shadow: 0 0 20px rgba(255, 193, 7, 0.4);
-        }
-        
-        .table th,.table td { 
-            text-align:center; 
-            vertical-align:middle; 
-            padding:0.4rem 0.2rem;
-            white-space: nowrap;
-            overflow: visible;
-        }
-        
-        /* Anchos específicos para cada columna */
-        .col-pos { width: 7%; }
-        .col-puesto { width: 12%; }
-        .col-serie { width: 6%; }
-        .col-total { width: 9%; }
-        .col-x { width: 7%; }
-        
-        .table-success { background-color:rgba(0,255,136,0.25)!important; color:#00ff9c; font-weight:700; }
-        .table-info { background-color:rgba(0,229,255,0.25)!important; color:#00d8ff; font-weight:700; }
-        tr:hover { background-color:rgba(255,255,255,0.08); }
-        .resultados-header { 
-            position:sticky; 
-            top:0; 
-            background:radial-gradient(circle at top, rgba(0,10,60,0.98), rgba(0,10,30,0.95)); 
-            padding:1.5vh 0; 
-            text-align:center; 
-            font-size:clamp(1.6rem,3vw,3rem); 
-            color:#ffc107; 
-            text-transform:uppercase; 
-            font-weight:700; 
-            z-index:25; 
-            box-shadow:0 6px 12px rgba(0,0,0,0.5);
-            margin-bottom: 1vh;
-        }
-        
-        .table-scroll-wrapper {
-            max-height: 65vh;
-            overflow-y: auto;
-            overflow-x: auto;
-            scroll-behavior: smooth;
-            position: relative;
-        }
-        
-        .table-scroll-wrapper::-webkit-scrollbar {
-            width: 12px;
-            height: 12px;
-        }
-        .table-scroll-wrapper::-webkit-scrollbar-track {
-            background: rgba(0, 20, 50, 0.5);
-            border-radius: 10px;
-        }
-        .table-scroll-wrapper::-webkit-scrollbar-thumb {
-            background: linear-gradient(180deg, #0048ff, #00bfff);
-            border-radius: 10px;
-            border: 2px solid rgba(0, 20, 50, 0.5);
-        }
-        .table-scroll-wrapper::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(180deg, #00bfff, #0048ff);
-        }
-        .contador-actualizacion { font-size:clamp(1rem,1.5vw,1.6rem); color:#00e6ff; text-shadow:0 0 8px rgba(0,230,255,0.9); margin-top:0.5vh; }
-        .contador-timeout { 
-            font-size:clamp(0.9rem,1.3vw,1.4rem); 
-            color:#ffc107; 
-            text-shadow:0 0 8px rgba(255,193,7,0.9); 
-            margin-top:0.3vh;
-            font-weight: 600;
-        }
-        .contador-timeout.alerta { 
-            color:#ff4d6d; 
-            text-shadow:0 0 12px rgba(255,77,109,0.9);
-            animation: parpadeo 1.5s infinite;
-        }
-        @keyframes parpadeo {
-            0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
-        }
-        
-        .badge-tipo {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            padding: 0.5rem 1rem;
-            border-radius: 0.5rem;
-            font-size: 0.9rem;
-            font-weight: bold;
-        }
-        .badge-seguimiento { background: rgba(0,123,255,0.3); border: 2px solid #007bff; color: #00d8ff; }
-        .badge-resultado { background: rgba(40,167,69,0.3); border: 2px solid #28a745; color: #00ff88; }
-        
-        /* ESTILOS PARA FINALIZACIÓN */
-        .mensaje-finalizacion {
-            text-align: center;
-            margin-top: 3vh;
-            animation: fadeInScale 1.5s ease-out;
-        }
-        .mensaje-finalizacion h2 {
-            font-size: clamp(2.5rem, 5vw, 5rem);
-            color: #ffc107;
-            text-shadow: 0 0 30px rgba(255, 193, 7, 0.8);
-            margin-bottom: 2vh;
-        }
-        .mensaje-finalizacion .info-final {
-            font-size: clamp(1.2rem, 2vw, 2.5rem);
-            color: #00d8ff;
-            margin: 1vh 0;
-        }
-        @keyframes fadeInScale {
-            from { opacity: 0; transform: scale(0.9); }
-            to { opacity: 1; transform: scale(1); }
-        }
-        
-        .btn-reactivar {
-            margin-top: 3vh;
-            padding: 1rem 3rem;
-            font-size: clamp(1rem, 1.5vw, 1.8rem);
-            font-weight: bold;
-            background: linear-gradient(90deg, #ffc107, #ff9800);
-            border: none;
-            border-radius: 0.5rem;
-            color: #000;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            box-shadow: 0 0 20px rgba(255, 193, 7, 0.5);
-        }
-        .btn-reactivar:hover {
-            transform: scale(1.05);
-            box-shadow: 0 0 30px rgba(255, 193, 7, 0.8);
-        }
-        
-        /* Transición suave al cambiar vistas */
-        .fade-transition {
-            animation: fadeIn 0.8s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; }
-            to { opacity: 1; }
-        }
+        body { margin: 0; background: var(--mesa); color: var(--texto); font-family: Roboto, system-ui, sans-serif; }
+        .escudo { background: #fff; border-radius: 8px 8px 40% 40%; padding: 4px; }
+        /* Ventana de acceso */
+        .modal-content { background: var(--papel); color: var(--texto); border: 0; border-radius: 8px; overflow: hidden; }
+        .modal-header { background: var(--agua); color: #fff; border: 0; border-radius: 0; }
+        .modal-title { font-weight: 700; font-size: 1.3rem; }
+        .modal-body { padding: 20px; }
+        .modal-body .form-control { height: 60px; font-size: 1.5rem; border: 2px solid var(--suave); border-radius: 6px; text-align: center; }
+        .modal-body .form-control:focus { border-color: var(--agua); box-shadow: 0 0 0 3px var(--agua-claro); }
+        .btn-entrar { width: 100%; min-height: 60px; background: var(--amarillo); border: 2px solid #000; border-radius: 6px; color: #000; font-weight: 700; font-size: 1.2rem; }
+        .btn-entrar:disabled { opacity: .5; }
+        .error { color: var(--rojo); font-weight: 700; min-height: 24px; margin-top: 12px; text-align: center; }
+
+        body { overflow: hidden; }
+        .container-tv { width: 100%; height: 100vh; display: flex; flex-direction: column; }
+        header { background: var(--agua); color: #fff; padding: 1.4vh 2vw; display: flex; align-items: center; gap: 1.6vw; }
+        header .escudo { height: 11vh; }
+        header h1 { font-size: clamp(1.6rem, 3.2vw, 4rem); font-weight: 700; margin: 0; line-height: 1.1; }
+        .badge-tipo { display: inline-block; margin-top: .8vh; padding: .3vh 1vw; border-radius: 6px; font-size: clamp(.9rem, 1.4vw, 1.8rem); font-weight: 700; background: #fff; color: var(--agua); }
+        .status-box { margin-left: auto; text-align: right; font-size: clamp(.9rem, 1.3vw, 1.7rem); line-height: 1.35; }
+        .status-box .estado { font-weight: 700; font-size: 1.25em; }
+        .status-connected .estado::before, .status-disconnected .estado::before { content: ''; display: inline-block; width: .6em; height: .6em; border-radius: 50%; margin-right: .4em; background: #54d18a; }
+        .status-disconnected { background: var(--rojo); padding: 1vh 1vw; border-radius: 6px; }
+        .status-disconnected .estado::before { background: #fff; }
+        .contador-timeout { font-variant-numeric: tabular-nums; }
+        .contador-timeout.alerta { color: var(--amarillo); font-weight: 700; }
+
+        #contenido { flex: 1; min-height: 0; padding: 0 2vw; }
+        #logoCentral { padding-top: 4vh; text-align: center; }
+        #contenido:has(#tablasContainer[style*="none"]) { flex: 0; }
+        .logo-trasona { height: 42vh; background: #fff; border-radius: 14px 14px 21vh 21vh; padding: 8px; }
+        .table-container { height: 100%; display: flex; flex-direction: column; }
+        .resultados-header { font-size: clamp(1.4rem, 2.6vw, 3.4rem); font-weight: 700; color: var(--agua); padding: 1.6vh 0 1.2vh; line-height: 1.1; }
+        .table-scroll-wrapper { max-height: calc(100% - 9vh); overflow: auto; background: var(--papel); border: 1px solid var(--linea); border-radius: 8px; scrollbar-color: var(--agua) var(--mesa); }
+        .tabla { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; font-family: var(--num); font-variant-numeric: tabular-nums; font-size: clamp(1rem, 2vw, 2.7rem); font-weight: 700; }
+        .tabla th, .tabla td { text-align: center; vertical-align: middle; padding: 1.1vh .2vw; white-space: nowrap; border-bottom: 1px solid var(--linea); }
+        .tabla thead th { position: sticky; top: 0; z-index: 10; background: var(--agua-claro); color: var(--agua); font-size: .8em; }
+        .tabla tbody tr:nth-child(even) td { background: #f3f7f7; }
+        .tabla tbody tr.lider td { background: var(--amarillo); }
+        .tabla tbody tr.retirado td { background: #d5dbdb; color: var(--suave); }
+        .tabla .col-serie { font-weight: 400; }
+        .tabla .col-total { border-left: 3px solid var(--agua); font-size: 1.15em; }
+        .tabla .corto { font-size: .72em; }
+        .tabla tbody tr.highlight-row td { box-shadow: inset 0 3px 0 var(--agua), inset 0 -3px 0 var(--agua); }
+        .col-pos { width: 7%; } .col-puesto { width: 13%; } .col-serie { width: 6%; } .col-total { width: 10%; } .col-x { width: 6%; }
+        .esperando { text-align: center; font-size: 2.4vw; padding: 8vh 0; color: var(--agua); }
+
+        .pie { margin-top: auto; background: var(--papel); padding: 1vh 2vw; text-align: right; border-top: 1px solid var(--linea); }
+        .pie img { height: 5vh; }
+
+        .mensaje-finalizacion { margin-top: 2.5vh; }
+        .mensaje-finalizacion h2 { font-size: clamp(1.8rem, 3.6vw, 4.6rem); font-weight: 700; color: var(--agua); margin: 0 0 1vh; }
+        .mensaje-finalizacion p { font-size: clamp(1rem, 1.7vw, 2.2rem); margin: .4vh 0; }
+        .btn-reactivar { margin-top: 1.6vh; width: auto; padding: 0 3vw; font-size: clamp(1rem, 1.5vw, 1.8rem); }
     </style>
 </head>
 <body>
 
 <div class="modal fade" id="modalAcceso" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1">
   <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content bg-dark text-white" style="backdrop-filter: blur(10px); background: rgba(0,20,50,0.7) !important;">
-      <div class="modal-header border-secondary">
-        <h5 class="modal-title">🎯 Conexión a Resultados en Directo</h5>
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Resultados en directo</h5>
       </div>
-      <div class="modal-body text-center">
+      <div class="modal-body">
         <p>Introduce el código de acceso de 4 dígitos.</p>
         <form id="formAcceso">
-          <input type="text" id="accessCodeInput" class="form-control form-control-lg text-center my-3" maxlength="4" placeholder="----" required autocomplete="off">
-          <button type="submit" class="btn btn-primary btn-lg w-100">
+          <input type="text" id="accessCodeInput" class="form-control mb-3" maxlength="4" inputmode="numeric" placeholder="----" aria-label="Código de acceso" required autocomplete="off">
+          <button type="submit" class="btn-entrar">
             <span class="spinner-border spinner-border-sm d-none me-2" role="status"></span>
             Conectar
           </button>
-          <div id="errorMessage" class="text-danger mt-3" style="height:24px; font-size: 0.9rem;"></div>
+          <div id="errorMessage" class="error"></div>
         </form>
-        <div class="mt-3">
-          <small class="text-muted"></small>
-        </div>
       </div>
     </div>
   </div>
 </div>
 
-<div id="mainContent" class="container-tv" style="display: none; flex-direction: column;">
+<div id="mainContent" class="container-tv" style="display: none;">
   <header>
-    <img src="shooting_logo.png" alt="Logo Izquierdo" class="logo-izquierdo" onerror="this.style.display='none'">
-    <div class="text-center">
-      <h1 class="display-5 fw-bold">Resultados en Directo</h1>
-      <div id="infoActualizacion" class="status-box rounded mx-auto" style="display:none;"></div>
+    <img src="trasona-logo.png" alt="Club de Tiro Ensidesa Trasona" class="escudo" onerror="this.style.display='none'">
+    <div>
+      <h1>Resultados en directo</h1>
+      <div id="badgeTipo" class="badge-tipo" style="display:none;"></div>
     </div>
-    <div id="badgeTipo" class="badge-tipo" style="display:none;"></div>
+    <div id="infoActualizacion" class="status-box" style="display:none;"></div>
   </header>
   <div id="logoCentral">
-    <img src="trasona-logo.png" alt="Club de Tiro Ensidesa Trasona" class="logo-trasona" onerror="this.style.display='none'">
+    <img src="trasona-logo.png" alt="" class="logo-trasona" onerror="this.style.display='none'">
     <div id="mensajeFinalizacion" class="mensaje-finalizacion" style="display:none;">
-      <h2>🏁 COMPETICIÓN FINALIZADA</h2>
-      <div class="info-final">
-        <p id="disciplinaFinal"></p>
-        <p id="horaFinalizacion"></p>
-      </div>
-      <button class="btn-reactivar" onclick="reactivarSistema()">
-        <i class="bi bi-arrow-clockwise"></i> Reactivar Sistema
-      </button>
+      <h2>Competición finalizada</h2>
+      <p id="disciplinaFinal"></p>
+      <p id="horaFinalizacion"></p>
+      <button class="btn-entrar btn-reactivar" onclick="reactivarSistema()">Reactivar</button>
     </div>
   </div>
   <main id="contenido">
     <div class="table-container" id="tablasContainer" style="display:none;"></div>
   </main>
+  <footer class="pie"><img src="logo-centerline.png" alt="Shooting Centerline" onerror="this.parentElement.style.display='none'"></footer>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -336,8 +168,6 @@
         e.preventDefault();
         const codigoIntroducido = accessCodeInput.value.trim();
         
-        console.log('🔑 Intentando conectar con código:', codigoIntroducido);
-        
         spinner.classList.remove('d-none');
         formAcceso.querySelector('button').disabled = true;
         errorMessage.textContent = '';
@@ -359,7 +189,6 @@
             }
             
             const codigoCorrecto = String(data.codigo_acceso);
-            console.log('🔐 Código correcto:', codigoCorrecto);
 
             if (codigoIntroducido === codigoCorrecto) {
                 console.log('✅ Acceso concedido');
@@ -446,7 +275,7 @@
         const segundos = totalSegundosRestantes % 60;
         const tiempoFormateado = `${minutos}:${segundos.toString().padStart(2, '0')}`;
         
-        contadorElement.textContent = `⏱️ Tiempo restante: ${tiempoFormateado}`;
+        contadorElement.textContent = `Tiempo restante: ${tiempoFormateado}`;
         
         // Cambiar color si quedan menos de 5 minutos
         if (minutos < 5) {
@@ -455,7 +284,6 @@
             contadorElement.classList.remove('alerta');
         }
         
-        console.log(`⏱️ Contador actualizado: ${tiempoFormateado}`);
     }
 
     // --- FINALIZAR COMPETICIÓN ---
@@ -481,9 +309,7 @@
         horaFinalizacion.textContent = `Finalizado: ${horaFin.toLocaleTimeString()} - ${horaFin.toLocaleDateString()}`;
         
         // Transición suave
-        tablasContainer.classList.add('fade-transition');
-        logoCentral.classList.add('fade-transition');
-        
+                
         // Ocultar tabla y mostrar logo con mensaje
         tablasContainer.style.display = 'none';
         logoCentral.style.display = 'block';
@@ -494,10 +320,8 @@
         infoElement.style.display = 'block';
         infoElement.className = 'status-box status-finalizado';
         infoElement.innerHTML = `
-            <div class="text-center">
-                <span class="fw-bold"><i class="bi bi-flag-fill"></i> COMPETICIÓN FINALIZADA</span><br>
-                <small>Sin actualizaciones en 30 minutos</small>
-            </div>`;
+            <div class="estado">Finalizada</div>
+            <div>Sin actualizaciones en 30 minutos</div>`;
     }
 
     // --- REACTIVAR SISTEMA ---
@@ -507,6 +331,7 @@
         competicionFinalizada = false;
         mensajeFinalizacion.style.display = 'none';
         ultimaActualizacion = Date.now();
+        ultimoContenido = ''; // volver a mostrar la tabla aunque no haya datos nuevos
         
         // Reiniciar consultas
         iniciarCargaDeResultados();
@@ -541,7 +366,7 @@
             console.error('❌ Error en actualización:', error.message);
             infoElement.style.display = 'block';
             infoElement.className = 'status-box status-disconnected';
-            infoElement.innerHTML = `<div class="text-center">⚠️ Error de conexión</div>`;
+            infoElement.innerHTML = '<div class="estado">Sin conexión</div>';
         }
     }
 
@@ -556,7 +381,7 @@
             console.warn('⚠️ Formato de datos incorrecto');
             infoElement.style.display = 'block';
             infoElement.className = 'status-box status-disconnected';
-            infoElement.innerHTML = `<div class="text-center">❌ Esperando datos de competición...</div>`;
+            infoElement.innerHTML = '<div class="estado">Esperando datos</div>';
             logoCentral.style.display = 'block';
             tablasContainer.style.display = 'none';
             badgeTipo.style.display = 'none';
@@ -569,11 +394,9 @@
             infoElement.style.display = 'block';
             infoElement.className = 'status-box status-connected';
             infoElement.innerHTML = `
-                <div class="text-center">
-                    <span class="fw-bold"><i class="bi bi-hourglass-split"></i> ESPERANDO DATOS</span><br>
-                    <small>${disciplinaGuardada.toUpperCase()}</small>
-                    <div class="contador-timeout" id="contadorTimeout">⏱️ Tiempo restante: 30:00</div>
-                </div>`;
+                <div class="estado">Esperando datos</div>
+                <div>${disciplinaGuardada}</div>
+                <div class="contador-timeout" id="contadorTimeout">Tiempo restante: 30:00</div>`;
             logoCentral.style.display = 'block';
             tablasContainer.style.display = 'none';
             badgeTipo.style.display = 'none';
@@ -589,39 +412,56 @@
 
         logoCentral.style.display = 'none';
         mensajeFinalizacion.style.display = 'none';
-        tablasContainer.style.display = 'block';
+        tablasContainer.style.display = 'flex';
         infoElement.style.display = 'block';
         
-        badgeTipo.style.display = 'block';
+        badgeTipo.style.display = 'inline-block';
         if (datosParaTabla.tipo === 'seguimiento') {
             badgeTipo.className = 'badge-tipo badge-seguimiento';
-            badgeTipo.textContent = '📊 SEGUIMIENTO';
+            badgeTipo.textContent = 'Seguimiento de series';
         } else {
             badgeTipo.className = 'badge-tipo badge-resultado';
-            badgeTipo.textContent = '🏆 RESULTADO';
+            badgeTipo.textContent = 'Resultado';
         }
         
         mostrarTablaUnificada(datosParaTabla);
         
         infoElement.className = 'status-box status-connected';
         infoElement.innerHTML = `
-            <div class="text-center">
-                <span class="fw-bold"><i class="bi bi-check-circle-fill"></i> EN DIRECTO</span><br>
-                <small>${disciplinaGuardada.toUpperCase()}</small>
-                <div class="contador-actualizacion">Actualizado: ${new Date().toLocaleTimeString()}</div>
-                <div class="contador-timeout" id="contadorTimeout">⏱️ Tiempo restante: 30:00</div>
-            </div>`;
+            <div class="estado">En directo</div>
+            <div>Actualizado: ${new Date().toLocaleTimeString()}</div>
+            <div class="contador-timeout" id="contadorTimeout">Tiempo restante: 30:00</div>`;
             
         console.log('✅ Resultados mostrados correctamente');
     }
 
+    // --- CLASIFICACIÓN (misma regla que la app) ---
+    // Total y después número de X. DNF y DSQ al final, sin posición.
+    // Con el mismo total y las mismas X comparten posición.
+    function clasificar(datos) {
+        const grupo = r => r.dsq ? 2 : (r.dnf ? 1 : 0);
+        const filas = [...datos].sort((a, b) => grupo(a) - grupo(b) || (b.total || 0) - (a.total || 0) ||
+            (b.xTotal || 0) - (a.xTotal || 0) || (parseInt(a.puesto) || 0) - (parseInt(b.puesto) || 0));
+        const sinEmpezar = filas.every(r => !r.total); // nadie ha puntuado todavía
+        filas.forEach((r, i) => {
+            const ant = filas[i - 1];
+            if (grupo(r) || sinEmpezar) r.pos = '-';
+            else if (ant && ant.total === r.total && (ant.xTotal || 0) === (r.xTotal || 0)) r.pos = ant.pos;
+            else r.pos = `${i + 1}º`;
+            r.totalTexto = r.dsq ? 'DSQ' : (r.dnf ? `${r.total || 0} DNF` : (r.total || 0));
+        });
+        return filas;
+    }
+
     // --- FUNCIÓN PARA DIBUJAR LA TABLA ---
     function mostrarTablaUnificada(datos) {
-        const resultados = datos.datos || [];
+        const esResultado = datos.tipo === 'resultado';
+        // Resultado: por clasificación. Seguimiento: por número de puesto.
+        const resultados = clasificar(datos.datos || []);
         const container = document.getElementById('tablasContainer');
         
         if (!resultados.length) {
-            container.innerHTML = `<h2 class="text-center text-warning mt-5">⏳ Esperando resultados...</h2>`;
+            container.innerHTML = '<h2 class="esperando">Esperando resultados</h2>';
             return;
         }
 
@@ -629,8 +469,10 @@
         const tieneSeriesIndividuales = primerResultado.series && primerResultado.series.length > 0;
         const tieneParciales = primerResultado.parciales && primerResultado.parciales.length > 0;
         
-        const seriesData = tieneSeriesIndividuales ? primerResultado.series : 
-                          tieneParciales ? primerResultado.parciales : [];
+        // Resultado muestra los parciales; Seguimiento, serie a serie
+        const usarParciales = tieneParciales && (esResultado || !tieneSeriesIndividuales);
+        const columnasDe = r => (usarParciales ? r.parciales : r.series) || [];
+        const seriesData = columnasDe(primerResultado);
         const numSeries = seriesData.length;
         
         console.log('📋 Generando tabla con', numSeries, 'columnas');
@@ -641,7 +483,7 @@
         }
         encabezados += '<th class="col-total">Total</th><th class="col-x">X</th>';
 
-        resultados.sort((a, b) => {
+        if (!esResultado) resultados.sort((a, b) => {
             const puestoA = parseInt(a.puesto) || 0;
             const puestoB = parseInt(b.puesto) || 0;
             return puestoA - puestoB;
@@ -649,16 +491,15 @@
 
         let filas = '';
         resultados.forEach((r, index) => {
-            const seriesColumnas = tieneSeriesIndividuales ? r.series : 
-                                  tieneParciales ? r.parciales : [];
+            const seriesColumnas = columnasDe(r);
             
             filas += `
-                <tr data-row-index="${index}">
-                    <td class="col-pos fw-bold text-warning">${index + 1}º</td>
+                <tr data-row-index="${index}" class="${r.dsq || r.dnf ? 'retirado' : r.pos === '1º' ? 'lider' : ''}">
+                    <td class="col-pos">${r.pos}</td>
                     <td class="col-puesto">Puesto ${r.puesto || '-'}</td>
                     ${seriesColumnas.map(s => `<td class="col-serie">${s !== null && s !== undefined ? s : '-'}</td>`).join('')}
-                    <td class="col-total table-success fw-bold">${r.total || 0}</td>
-                    <td class="col-x table-info fw-bold">${r.xTotal || 0}</td>
+                    <td class="col-total${r.dnf ? ' corto' : ''}">${r.totalTexto}</td>
+                    <td class="col-x">${r.xTotal || 0}</td>
                 </tr>
             `;
         });
@@ -666,7 +507,7 @@
         const tablaHTML = `
             <div class="resultados-header">${datos.disciplina}</div>
             <div class="table-scroll-wrapper" id="tableScrollWrapper">
-                <table class="table table-dark table-bordered table-hover">
+                <table class="tabla">
                     <thead>
                         <tr>${encabezados}</tr>
                     </thead>
@@ -679,6 +520,7 @@
         
         container.innerHTML = tablaHTML;
         
+        if (autoScrollInterval) clearInterval(autoScrollInterval);
         if (resultados.length > 8) {
             iniciarAutoScroll();
         }
@@ -796,4 +638,3 @@
 
 </body>
 </html>
-
